@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Viết bài SEO và đăng WordPress</title>
+<link rel="icon" href="data:,">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#f4f5f7;color:#1d2430}
+main{max-width:920px;margin:0 auto;padding:16px}
+section{background:#fff;border:1px solid #dde1e8;border-radius:8px;padding:16px 20px;margin-bottom:16px}
+h1{font-size:20px}h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:18px 0 8px}
+label{display:block;margin:8px 0;font-weight:600;font-size:13px}
+input,select,textarea{display:block;width:100%;padding:8px;margin-top:3px;border:1px solid #c5ccd6;border-radius:5px;font:inherit;font-weight:400;background:#fff;color:inherit}
+input[type=checkbox]{display:inline;width:auto;margin-right:6px}
+textarea{min-height:70px}#d_html{min-height:260px;font-family:ui-monospace,monospace;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0 14px}
+button{padding:8px 14px;border:1px solid #1f5fd1;border-radius:5px;background:#fff;color:#1f5fd1;font:inherit;cursor:pointer;margin:6px 6px 0 0}
+button.primary{background:#1f5fd1;color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.msg{margin-top:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.err{color:#b3261e}.ok{color:#146c2e}.muted{color:#636d7c;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:13px;display:block;overflow-x:auto}
+td,th{border:1px solid #dde1e8;padding:5px 8px;text-align:left;vertical-align:top}
+iframe{width:100%;height:420px;border:1px solid #c5ccd6;border-radius:5px;background:#fff}
+ul{margin:4px 0;padding-left:20px}
+.hidden{display:none}
+.warn{color:#8a5300}.summary{margin:12px 0;padding:10px 14px;border:1px solid #c5ccd6;border-radius:6px;font-weight:600;white-space:pre-wrap}
+details.group{margin:6px 0}details.group summary{cursor:pointer;font-weight:600}
+#report_view{height:600px;margin-top:8px}
+#report_view.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>Viết bài SEO và đăng WordPress</h1>
+
+<section>
+  <h2>A. Kết nối</h2>
+  <div class="grid">
+    <label>URL website<input id="wp_url" placeholder="https://ten-mien.vn"></label>
+    <label>Tên đăng nhập<input id="wp_user" autocomplete="off"></label>
+    <label>Mật khẩu<input id="wp_password" type="password" autocomplete="off"></label>
+  </div>
+  <details><summary class="muted">Nâng cao</summary>
+    <label>Đường dẫn đăng nhập<input id="wp_login_path" value="/wp-login.php"></label></details>
+  <button id="btn_wp">Kiểm tra kết nối</button>
+  <div id="wp_msg" class="msg"></div>
+  <div class="grid">
+    <label>AI<select id="provider"></select></label>
+    <label>API key<input id="api_key" type="password" autocomplete="off"></label>
+    <label>Model<select id="model"></select></label>
+  </div>
+  <button id="btn_models">Tải danh sách model</button>
+  <div id="llm_msg" class="msg"></div>
+</section>
+
+<section>
+  <h2>B. Yêu cầu bài viết</h2>
+  <div class="grid">
+    <label>Hồ sơ đã lưu (theo thương hiệu)<select id="profile"></select></label>
+    <div><button type="button" id="btn_profile_delete">Xóa hồ sơ</button></div>
+  </div>
+  <div class="grid">
+    <label>Từ khóa chính *<input id="primary_keyword"></label>
+    <label>Thương hiệu *<input id="brand"></label>
+    <label>Đối tượng đọc *<input id="audience"></label>
+    <label>Mục tiêu *<input id="objective" placeholder="Tạo lead, cung cấp thông tin..."></label>
+    <label>Loại bài *<select id="content_type"><option>Bài viết</option><option>Bài hướng dẫn</option><option>Bài so sánh</option><option>Trang dịch vụ</option></select></label>
+    <label>Ngôn ngữ<input id="language" value="vi-VN"></label>
+    <label>Thị trường<input id="market" value="Việt Nam"></label>
+    <label>Số từ dự kiến<input id="target_length" type="number" min="300" max="6000"></label>
+    <label>Mật độ tối đa (%)<input id="density_max" type="number" value="3" min="0.1" max="3" step="0.1"></label>
+    <label>Chuyên mục<select id="categories" multiple></select></label>
+    <label>Tác giả<input id="author"></label>
+  </div>
+  <label><input id="author_verified" type="checkbox">Tôi xác nhận tác giả này có thật và đã được duyệt đứng tên</label>
+  <label>Từ khóa phụ (mỗi dòng một từ khóa)<textarea id="secondary_keywords"></textarea></label>
+  <label>Thông tin thương hiệu (mỗi dòng một dữ kiện đã được doanh nghiệp xác nhận)<textarea id="brand_info"></textarea></label>
+  <div class="grid">
+    <label>Ảnh đại diện (webp, jpg, png dưới 1 MB)<input id="image" type="file" accept=".webp,.jpg,.jpeg,.png"></label>
+    <label>Mô tả ảnh (alt)<input id="image_alt"></label>
+    <label>Quyền sử dụng ảnh<input id="image_rights" placeholder="Ảnh do công ty chụp ngày..."></label>
+  </div>
+  <button id="btn_brief" class="primary">Lập brief</button>
+  <div id="form_msg" class="msg"></div>
+</section>
+
+<section>
+  <h2>C. Kết quả</h2>
+  <div class="grid">
+    <label>Bài<select id="jobs"><option value="">Chưa chọn</option></select></label>
+    <label>Giới hạn token cho bài<input id="token_limit" type="number" placeholder="1000000"></label>
+  </div>
+  <div id="result" class="hidden">
+    <div id="progress" class="msg"></div>
+    <div id="run_msg" class="msg err"></div>
+    <button id="btn_resume" class="hidden">Chạy tiếp</button>
+    <div id="warnings" class="msg warn"></div>
+    <div id="check_summary" class="summary"></div>
+    <div id="checklist"></div>
+    <button id="btn_report">Xem hồ sơ bài</button>
+    <button id="btn_report_save">Tải hồ sơ bài</button>
+    <iframe id="report_view" class="hidden" sandbox title="Hồ sơ bài"></iframe>
+
+    <div id="brief_box" class="hidden">
+      <h3>Brief</h3>
+      <div id="brief"></div>
+      <div id="conflict_box" class="hidden">
+        <div class="err">Đã có bài trùng mục đích tìm kiếm:</div><ul id="conflicts"></ul>
+        <label>Nếu vẫn viết bài mới, ghi tên người quyết định<input id="decided_by"></label>
+      </div>
+      <button id="btn_write" class="primary">Duyệt brief và viết bài</button>
+    </div>
+
+    <div id="draft_box" class="hidden">
+      <h3>Bài viết <span id="version" class="muted"></span></h3>
+      <label>Tiêu đề bài (H1)<input id="d_h1"></label>
+      <label>Title SEO <button type="button" data-copy="d_title">Sao chép</button><input id="d_title"></label>
+      <label>Meta description <button type="button" data-copy="d_meta">Sao chép</button><textarea id="d_meta"></textarea></label>
+      <label>Slug<input id="d_slug"></label>
+      <label>Nội dung HTML<textarea id="d_html" spellcheck="false"></textarea></label>
+      <div class="muted">Xem trước (ảnh đại diện được gắn riêng khi đăng)</div>
+      <iframe id="preview" sandbox title="Xem trước"></iframe>
+      <button id="btn_save">Lưu bản sửa</button>
+      <button id="btn_validate">Kiểm tra và chấm lại</button>
+      <button id="btn_export">Tải bộ bàn giao (.zip)</button>
+
+      <h3>Mật độ từ khóa</h3><table id="density"></table>
+      <h3>Lỗi và cảnh báo</h3><ul id="issues"></ul>
+      <h3>Điểm <span id="total"></span></h3><table id="scores"></table>
+      <h3>Nguồn</h3><table id="evidence"></table>
+
+      <h3>Đăng bài</h3>
+      <label>Tên người duyệt<input id="reviewer"></label>
+      <button id="btn_draft" class="primary">Lưu nháp lên WordPress</button>
+      <div id="draft_why" class="err muted"></div>
+      <button id="btn_publish">Duyệt và đăng công khai</button>
+      <div id="publish_why" class="err muted"></div>
+      <div id="publish_msg" class="msg"></div>
+      <div id="pub_state" class="msg ok"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = id => document.getElementById(id);
+let current = "", detail = null, timer = null, loadedVersion = "", dirty = false, profiles = [], checklistKey = "";
+const MARK = {pass: "✅ Đạt", fail: "❌ Chưa đạt", warn: "⚠️ Cần xem", manual: "👁 Tự kiểm", skip: "➖ Bỏ qua", pending: "⏳ Chưa làm"};
+const PROFILE_FIELDS = ["brand", "audience", "objective", "content_type", "language", "market", "density_max", "brand_info", "author", "wp_url", "wp_user"];
+
+async function api(method, path, body) {
+  const res = await fetch("/api" + path, {method, headers: {"X-Tool-Token": TOKEN, "Content-Type": "application/json"},
+    body: body ? JSON.stringify(body) : undefined});
+  if (!res.ok) {
+    let msg = res.status + " " + res.statusText;
+    try { msg = (await res.json()).detail || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+  return res.headers.get("content-type").includes("json") ? res.json() : res.blob();
+}
+function say(id, text, cls) { $(id).textContent = text; $(id).className = "msg " + (cls || ""); }
+// Mọi dữ liệu từ AI, website đi vào trang qua textContent.
+function el(tag, text, cls) { const e = document.createElement(tag); if (text !== undefined) e.textContent = text; if (cls) e.className = cls; return e; }
+function fill(node, children) { node.replaceChildren(...children); }
+function table(id, head, rows) {
+  fill($(id), [head, ...rows].map((r, i) => { const tr = el("tr"); r.forEach(c => tr.append(el(i ? "td" : "th", String(c ?? "")))); return tr; }));
+}
+function on(id, msgId, fn) {
+  $(id).addEventListener("click", async () => {
+    $(id).disabled = true;
+    if (msgId) say(msgId, "Đang xử lý...", "muted");
+    try { await fn(); } catch (e) { say(msgId || "run_msg", e.message, "err"); }
+    $(id).disabled = false;
+    if (current) refresh();
+  });
+}
+const runBody = () => {
+  if (!$("model").value) throw new Error("Nhập API key và tải danh sách model ở mục A");
+  return {model: $("model").value, token_limit: Number($("token_limit").value) || null, decided_by: $("decided_by").value};
+};
+
+on("btn_wp", "wp_msg", async () => {
+  const r = await api("POST", "/wp/connect", {url: $("wp_url").value, user: $("wp_user").value,
+    password: $("wp_password").value, login_path: $("wp_login_path").value});
+  $("wp_password").value = "";
+  fill($("categories"), r.categories.map(c => { const o = el("option", c.name); o.value = c.id; return o; }));
+  say("wp_msg", `Đã kết nối ${r.site}: ${r.name}, vai trò ${r.roles.join(", ")}. ` +
+    (r.publish_posts ? "Có quyền đăng bài." : "KHÔNG có quyền đăng công khai."), "ok");
+});
+on("btn_models", "llm_msg", async () => {
+  const r = await api("POST", "/llm/models", {provider: $("provider").value, key: $("api_key").value});
+  $("api_key").value = "";
+  fill($("model"), r.models.map(m => el("option", m)));
+  say("llm_msg", `Có ${r.models.length} model. Chọn model rồi lập brief.`, "ok");
+});
+
+function readImage() {
+  const f = $("image").files[0];
+  if (!f) return Promise.resolve(null);
+  return new Promise((ok, fail) => {
+    const r = new FileReader();
+    r.onload = () => ok({name: f.name, data: r.result.split(",")[1], alt: $("image_alt").value, rights: $("image_rights").value});
+    r.onerror = () => fail(new Error("Không đọc được ảnh"));
+    r.readAsDataURL(f);
+  });
+}
+on("btn_brief", "form_msg", async () => {
+  const run = runBody();
+  const body = {};
+  for (const k of ["primary_keyword", "brand", "audience", "objective", "content_type", "language", "market", "brand_info", "author"]) body[k] = $(k).value.trim();
+  for (const k of ["primary_keyword", "brand", "audience", "objective"]) if (!body[k]) throw new Error("Điền đủ các trường có dấu *");
+  body.secondary_keywords = $("secondary_keywords").value.split("\n").map(s => s.trim()).filter(Boolean);
+  body.target_length = Number($("target_length").value) || null;
+  body.density_max = Number($("density_max").value || 3);
+  body.author_verified = $("author_verified").checked;
+  body.categories = [...$("categories").selectedOptions].map(o => Number(o.value));
+  body.image = await readImage();
+  const {job_id} = await api("POST", "/jobs", body);
+  await api("POST", `/jobs/${job_id}/brief`, run);
+  await listProfiles();
+  $("profile").value = body.brand;
+  await listJobs();
+  select(job_id);
+  say("form_msg", "Đã bắt đầu, theo dõi ở mục C.", "ok");
+});
+
+async function listProfiles() {
+  profiles = await api("GET", "/profiles");
+  const first = el("option", "Chưa chọn"); first.value = "";
+  fill($("profile"), [first, ...profiles.map(p => el("option", p.brand))]);
+}
+function applyProfile(p) {
+  for (const k of PROFILE_FIELDS) {
+    const value = p[k] ?? {content_type: "Bài viết", language: "vi-VN", market: "Việt Nam", density_max: 3}[k] ?? "";
+    $(k).value = value;
+  }
+  $("author_verified").checked = false;  // phải xác nhận lại cho từng bài
+  $("profile").value = p.brand;
+}
+$("profile").addEventListener("change", () => {
+  const p = profiles.find(x => x.brand === $("profile").value);
+  if (p) applyProfile(p);
+});
+on("btn_profile_delete", "form_msg", async () => {
+  const brand = $("profile").value;
+  if (!brand) throw new Error("Chọn hồ sơ cần xóa");
+  if (!confirm(`Xóa hồ sơ “${brand}”?`)) { say("form_msg", ""); return; }
+  await api("DELETE", "/profiles?brand=" + encodeURIComponent(brand));
+  await listProfiles();
+  say("form_msg", "Đã xóa hồ sơ.", "ok");
+});
+
+async function listJobs() {
+  const jobs = await api("GET", "/jobs");
+  const first = el("option", "Chưa chọn"); first.value = "";
+  fill($("jobs"), [first, ...jobs.map(j => { const o = el("option", `${j.keyword} | ${j.website} | ${j.status} | ${j.job_id}`); o.value = j.job_id; return o; })]);
+  $("jobs").value = current;
+}
+function select(id) {
+  current = id; loadedVersion = ""; dirty = false; detail = null; checklistKey = "";
+  localStorage.setItem("job", id);
+  $("report_view").classList.add("hidden");
+  $("jobs").value = id;
+  $("result").classList.toggle("hidden", !id);
+  say("run_msg", "", "err"); say("publish_msg", "");
+  if (id) refresh();
+}
+$("jobs").addEventListener("change", () => select($("jobs").value));
+
+async function refresh() {
+  clearTimeout(timer);
+  const id = current;
+  try {
+    const d = await api("GET", "/jobs/" + id);
+    if (id !== current) return;
+    detail = d; render(d);
+    if (d.running) timer = setTimeout(refresh, 2000);
+    else await listJobs();
+  } catch (e) { say("run_msg", e.message, "err"); }
+}
+
+const STAGES = {research: "nghiên cứu", evidence: "thu thập dữ kiện", inventory: "đọc danh mục URL", brief: "lập brief",
+  draft: "viết bài", meta: "metadata", schema: "schema", edit: "biên tập", links: "kiểm tra link", steps: "ghi bước", check: "kiểm tra và chấm điểm"};
+
+function render(d) {
+  const job = d.job, u = job.usage || {};
+  say("progress", `Trạng thái: ${job.status}\nĐã xong: ${d.done.map(s => STAGES[s]).join(", ") || "chưa có"}` +
+    (d.running ? `\nĐang chạy: ${STAGES[d.stage] || "..."}` : "") +
+    `\nToken: ${u.input_tokens || 0} vào, ${u.output_tokens || 0} ra`);
+  say("run_msg", d.error || "", "err");
+  say("warnings", (d.warnings || []).join("\n"), "warn");
+  renderChecklist(d);
+  const written = d.done.includes("steps");
+  const waiting = job.status === "BRIEF_READY";
+  $("btn_resume").classList.toggle("hidden", d.running || waiting || d.done.includes("check"));
+
+  $("brief_box").classList.toggle("hidden", !job.brief.h1);
+  if (job.brief.h1) {
+    const b = job.brief;
+    const outline = el("ul"); (b.outline || []).forEach(s => outline.append(el("li", `${s.h}: ${s.text} (${s.purpose || ""})`)));
+    fill($("brief"), [el("div", "H1: " + b.h1), el("div", "Câu hỏi chính: " + (b.core_question || "")),
+      el("div", "Điểm riêng: " + (b.unique_value || "")), el("div", "CTA: " + (b.cta || "")), outline]);
+    const c = job.target_url.conflicts || [];
+    $("conflict_box").classList.toggle("hidden", !c.length);
+    fill($("conflicts"), c.map(x => el("li", x)));
+    $("btn_write").classList.toggle("hidden", !waiting);
+    $("btn_write").disabled = d.running;
+  }
+
+  $("draft_box").classList.toggle("hidden", !d.draft);
+  if (!d.draft) return;
+  $("version").textContent = job.version_id;
+  if (loadedVersion !== job.version_id && !dirty) {
+    const m = job.seo_meta;
+    $("d_h1").value = m.h1 || ""; $("d_title").value = m.title || ""; $("d_meta").value = m.meta_description || "";
+    $("d_slug").value = m.slug || ""; $("d_html").value = d.draft;
+    loadedVersion = job.version_id;
+    restoreEdit(job.version_id);
+    preview();
+  }
+  table("density", ["Từ khóa", "Số lần", "Tối đa", "Mật độ %", "Kết quả"],
+    (job.keyword_report.items || []).map(i => [i.keyword, i.count, i.max_allowed, i.density, i.pass ? "Đạt" : "KHÔNG ĐẠT"]));
+  const v = job.validation;
+  const stale = v.version_id && v.version_id !== job.version_id;
+  fill($("issues"), [...(stale ? [el("li", `Kết quả dưới đây của bản ${v.version_id}, bấm Kiểm tra và chấm lại.`, "err")] : []),
+    ...(v.errors || []).map(e => el("li", `LỖI ${e.code}: ${e.message}`, "err")),
+    ...(v.warnings || []).map(e => el("li", `Cảnh báo ${e.code}: ${e.message}`, "muted"))]);
+  const q = job.quality_score;
+  $("total").textContent = q.total !== undefined ? `${q.total}/100` : "";
+  table("scores", ["Tiêu chí", "Điểm", "Căn cứ"], Object.entries(q.items || {}).map(([k, x]) => [k, `${x.points}/${x.max}`, x.evidence]));
+  table("evidence", ["ID", "Dữ kiện", "Trạng thái", "Nguồn", "Trích dẫn"],
+    job.evidence.map(c => [c.claim_id, c.claim, c.status, c.source, c.quote]));
+
+  const lock = (btn, why, list) => {
+    const reasons = dirty ? ["có sửa đổi chưa lưu", ...list] : list;
+    $(btn).disabled = d.running || reasons.length > 0;
+    $(why).textContent = reasons.join("; ");
+  };
+  lock("btn_draft", "draft_why", d.draft_block);
+  lock("btn_publish", "publish_why", d.publish_block);
+  for (const b of ["btn_save", "btn_validate"]) $(b).disabled = d.running || job.status === "PUBLISHED" || (b === "btn_validate" && !written);
+  const p = job.publication;
+  say("pub_state", p.url ? `WordPress: ${p.status}, ID ${p.post_id}, ${p.url}\nTitle SEO và meta description của plugin SEO cần nhập tay (nút Sao chép).` : "", "ok");
+}
+
+function renderChecklist(d) {
+  const [req, gate] = d.checklist;
+  const ready = d.draft && gate.count.fail === 0;
+  const head = !d.draft ? "Checklist: chưa có bài viết" :
+    `${ready && !req.count.fail ? "✅" : "❌"} ${req.title}: ${req.summary}\n` +
+    `${ready ? "✅ Bài đủ điều kiện đăng" : "❌ Bài CHƯA đủ điều kiện đăng"}`;
+  $("check_summary").textContent = dirty ? head + "\n(chưa tính phần đang sửa chưa lưu)" : head;
+  const key = JSON.stringify(d.checklist);
+  if (key === checklistKey) return;  // giữ nguyên nhóm người dùng đang mở
+  const open = new Set([...$("checklist").querySelectorAll("details[open]")].map(x => x.dataset.key));
+  const first = !checklistKey;
+  checklistKey = key;
+  fill($("checklist"), d.checklist.map(g => {
+    const box = el("details"); box.className = "group"; box.dataset.key = g.key;
+    box.open = first ? g.key === "requirements" && g.items.length > 0 : open.has(g.key);
+    const t = el("table");
+    for (const i of g.items) {
+      const tr = el("tr"); [MARK[i.status], i.label, i.detail].forEach(c => tr.append(el("td", c))); t.append(tr);
+    }
+    box.append(el("summary", `${g.title}: ${g.summary}`), t);
+    return box;
+  }));
+}
+
+// Bản đang sửa được giữ trong trình duyệt để không mất khi tải lại trang.
+const EDIT_FIELDS = ["d_h1", "d_title", "d_meta", "d_slug", "d_html"];
+const draftKey = () => "draft:" + current;
+function keepEdit() {
+  const data = {version: loadedVersion};
+  EDIT_FIELDS.forEach(k => data[k] = $(k).value);
+  try { localStorage.setItem(draftKey(), JSON.stringify(data)); }
+  catch (e) { say("publish_msg", "Không tự lưu được bản đang sửa, hãy bấm Lưu bản sửa.", "err"); }
+}
+function restoreEdit(version) {
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem(draftKey())); } catch (e) {}
+  if (!data || EDIT_FIELDS.every(k => data[k] === $(k).value)) return;
+  const note = data.version === version ? "" : `\n\nLƯU Ý: bài trên máy chủ đã đổi (${data.version} → ${version}). Khôi phục rồi lưu sẽ ghi đè bản mới.`;
+  if (confirm("Khôi phục bản đang sửa chưa lưu?" + note)) {
+    EDIT_FIELDS.forEach(k => $(k).value = data[k]);
+    dirty = true;
+  } else localStorage.removeItem(draftKey());
+}
+
+function preview() {
+  const h1 = el("h1", $("d_h1").value).outerHTML;
+  $("preview").srcdoc = `<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src https: data:"><style>body{font:16px/1.7 system-ui;margin:16px}img{max-width:100%}td,th{border:1px solid #bbb;padding:6px}table{border-collapse:collapse}</style>${h1}${$("d_html").value}`;
+}
+for (const id of ["d_h1", "d_title", "d_meta", "d_slug", "d_html"]) $(id).addEventListener("input", () => {
+  dirty = true; keepEdit(); preview(); if (detail) render(detail);
+});
+document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", e => {
+  e.preventDefault(); navigator.clipboard.writeText($(b.dataset.copy).value); b.textContent = "Đã chép";
+  setTimeout(() => b.textContent = "Sao chép", 1500);
+}));
+
+on("btn_write", "run_msg", async () => { await api("POST", `/jobs/${current}/write`, runBody()); say("run_msg", ""); });
+on("btn_resume", "run_msg", async () => {
+  const s = detail.job.status;
+  const step = detail.done.includes("steps") ? "validate" : ["NEW", "NEED_INPUT", "RESEARCHING"].includes(s) ? "brief" : "write";
+  await api("POST", `/jobs/${current}/${step}`, runBody()); say("run_msg", "");
+});
+on("btn_save", "publish_msg", async () => {
+  await api("PUT", `/jobs/${current}/draft`, {html: $("d_html").value, h1: $("d_h1").value, title: $("d_title").value,
+    meta_description: $("d_meta").value, slug: $("d_slug").value});
+  localStorage.removeItem(draftKey());
+  dirty = false; loadedVersion = "";
+  say("publish_msg", "Đã lưu. Bấm Kiểm tra và chấm lại trước khi đăng.", "ok");
+});
+on("btn_validate", "run_msg", async () => {
+  if (dirty) throw new Error("Lưu bản sửa trước");
+  await api("POST", `/jobs/${current}/validate`, runBody()); say("run_msg", "");
+});
+const reportBlob = () => api("GET", `/jobs/${current}/report`);
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = el("a"); a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+on("btn_report", "run_msg", async () => {
+  $("report_view").srcdoc = await (await reportBlob()).text();
+  $("report_view").classList.remove("hidden");
+  say("run_msg", "");
+});
+on("btn_report_save", "run_msg", async () => { download(await reportBlob(), `ho-so-${current}.html`); say("run_msg", ""); });
+on("btn_export", "publish_msg", async () => {
+  const url = URL.createObjectURL(await api("GET", `/jobs/${current}/export`));
+  const a = el("a"); a.href = url; a.download = current + ".zip"; a.click(); URL.revokeObjectURL(url);
+  say("publish_msg", "");
+});
+on("btn_draft", "publish_msg", async () => {
+  const r = await api("POST", `/jobs/${current}/publish`, {mode: "draft", version_id: loadedVersion});
+  say("publish_msg", r.warning || "Đã lưu nháp.", r.warning ? "err" : "ok");
+});
+on("btn_publish", "publish_msg", async () => {
+  const name = $("reviewer").value.trim(), job = detail.job, version = loadedVersion;
+  if (!name) throw new Error("Ghi tên người duyệt");
+  if (!confirm(`Đăng CÔNG KHAI?\n\nWebsite: ${job.input.website}\nTiêu đề: ${job.seo_meta.h1 || job.seo_meta.title}\nPhiên bản: ${version}\nNgười duyệt: ${name}`)) { say("publish_msg", ""); return; }
+  if (job.status !== "APPROVED") await api("POST", `/jobs/${current}/approve`, {reviewer: name, version_id: version});
+  const r = await api("POST", `/jobs/${current}/publish`, {mode: "publish", version_id: version});
+  say("publish_msg", r.warning || "Đã đăng công khai.", r.warning ? "err" : "ok");
+});
+
+(async () => {
+  try {
+    const c = await api("GET", "/config");
+    $("wp_url").value = c.wp_url; $("wp_user").value = c.wp_user;
+    if (c.has_wp_password) $("wp_password").placeholder = "Để trống để dùng mật khẩu trong .env";
+    const names = {gemini: "Gemini", anthropic: "Claude", openai: "OpenAI"};
+    fill($("provider"), c.providers.map(p => { const o = el("option", names[p.id] + (p.has_key ? " (có key trong .env)" : "")); o.value = p.id; return o; }));
+    await listProfiles();
+    if (profiles.length) applyProfile(profiles[0]);
+    await listJobs();
+    const last = localStorage.getItem("job");
+    if (last && [...$("jobs").options].some(o => o.value === last)) select(last);
+  } catch (e) { say("wp_msg", e.message, "err"); }
+})();
+</script>
+</body>
+</html>
